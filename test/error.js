@@ -79,3 +79,23 @@ test('array of functions that produce multiple errors', function (t) {
     t.end()
   })
 })
+
+test('the final callback can cancel a pending task without running again', function (t) {
+  let failFirstTask
+  let cancelSecondTask
+  const errors = []
+  const failure = new Error('first task failed')
+
+  parallel([
+    function (cb) { failFirstTask = cb },
+    function (cb) { cancelSecondTask = cb }
+  ], function (err) {
+    errors.push(err)
+    if (errors.length === 1) cancelSecondTask(new Error('second task cancelled'))
+  })
+
+  failFirstTask(failure)
+  t.equal(errors.length, 1, 'only calls the final callback once')
+  t.equal(errors[0], failure, 'reports the first task error')
+  t.end()
+})
