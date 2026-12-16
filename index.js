@@ -18,8 +18,9 @@ function runParallel (tasks, cb) {
 
   function done (err) {
     function end () {
-      if (cb) cb(err, results)
+      const finalCallback = cb
       cb = null
+      if (finalCallback) finalCallback(err, results)
     }
     if (isSync) queueMicrotask(end)
     else end()
